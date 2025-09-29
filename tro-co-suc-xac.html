@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trò chơi cờ súc xắc</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(10, 50px);
+      grid-template-rows: repeat(10, 50px);
+      gap: 2px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+    .cell {
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+    }
+    .player {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+    }
+    .player1 {
+      background-color: red;
+    }
+    .player2 {
+      background-color: blue;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+<h1>Trò chơi cờ súc xắc</h1>
+<div class="board" id="board"></div>
+<div class="controls">
+  <p id="message">Người chơi 1 bắt đầu!</p>
+  <button id="rollDice">Tung xúc xắc</button>
+  <p id="diceResult">Kết quả xúc xắc: </p>
+</div>
+
+<script>
+  const boardSize = 10; // Kích thước bàn cờ 10x10
+  const totalCells = boardSize * boardSize;
+
+  let playerPositions = [0, 0]; // Vị trí của người chơi 1 và 2
+  let currentPlayer = 0; // 0: Người chơi 1, 1: Người chơi 2
+
+  const board = document.getElementById("board");
+  const message = document.getElementById("message");
+  const diceResult = document.getElementById("diceResult");
+  const rollDiceButton = document.getElementById("rollDice");
+
+  // Tạo bàn cờ
+  function createBoard() {
+    for (let i = 0; i < totalCells; i++) {
+      const cell = document.createElement("div");
+      cell.classList.add("cell");
+      cell.dataset.index = i;
+      board.appendChild(cell);
+    }
+  }
+
+  // Cập nhật vị trí người chơi trên bàn cờ
+  function updateBoard() {
+    document.querySelectorAll(".player").forEach(player => player.remove());
+    playerPositions.forEach((pos, index) => {
+      const cell = document.querySelector(`.cell[data-index='${pos}']`);
+      if (cell) {
+        const player = document.createElement("div");
+        player.classList.add("player", `player${index + 1}`);
+        cell.appendChild(player);
+      }
+    });
+  }
+
+  // Tung xúc xắc
+  function rollDice() {
+    const dice = Math.floor(Math.random() * 6) + 1;
+    diceResult.textContent = `Kết quả xúc xắc: ${dice}`;
+    movePlayer(dice);
+  }
+
+  // Di chuyển người chơi
+  function movePlayer(steps) {
+    playerPositions[currentPlayer] += steps;
+    if (playerPositions[currentPlayer] >= totalCells - 1) {
+      playerPositions[currentPlayer] = totalCells - 1;
+      updateBoard();
+      message.textContent = `Người chơi ${currentPlayer + 1} thắng cuộc!`;
+      rollDiceButton.disabled = true;
+      return;
+    }
+    updateBoard();
+    currentPlayer = 1 - currentPlayer; // Chuyển lượt
+    message.textContent = `Đến lượt người chơi ${currentPlayer + 1}`;
+  }
+
+  // Khởi tạo trò chơi
+  createBoard();
+  updateBoard();
+  rollDiceButton.addEventListener("click", rollDice);
+</script>
+</body>
+</html>
